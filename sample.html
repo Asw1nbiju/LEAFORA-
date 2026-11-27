@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leafora demo</title>
+<style>
+:root{--bg:#EEF3EA;--card:#fff;--ink:#17261C;--mute:#5B6B60;--g:#1F6B43;--gl:#DCEBDD;--y:#C98A0B;--yl:#FFF1CC;--r:#B3392F;--rl:#FBE3E0;--line:#CBD8CB;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101A14;--card:#18261E;--ink:#E6F0E8;--mute:#9AAFA0;--g:#5CC089;--gl:#1F3A2A;--y:#E3B341;--yl:#3A2F10;--r:#F08377;--rl:#3D1E1B;--line:#2D4335}}
+:root[data-theme="dark"]{--bg:#101A14;--card:#18261E;--ink:#E6F0E8;--mute:#9AAFA0;--g:#5CC089;--gl:#1F3A2A;--y:#E3B341;--yl:#3A2F10;--r:#F08377;--rl:#3D1E1B;--line:#2D4335}
+*{box-sizing:border-box}html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI","Noto Sans Malayalam",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+h1{font:700 28px/1.1 Georgia,"Noto Serif Malayalam",serif;margin:0;color:var(--g)}
+.sub{color:var(--mute);margin:0 0 12px;font-size:14px}
+.lang button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}
+.lang button:first-child{border-radius:8px 0 0 8px}.lang button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.lang button.on{background:var(--g);color:var(--bg);border-color:var(--g)}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 4px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}
+nav button.on{color:var(--g);border-color:var(--g)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 3px}
+select,input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.btn{background:var(--g);color:var(--bg);border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;margin:10px 8px 0 0}
+.btn.alt{background:none;color:var(--g);border:1px solid var(--g)}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.alert{background:var(--yl);border-left:4px solid var(--y);padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:15px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border:0}.task input{width:20px;height:20px;margin-top:3px;accent-color:var(--g)}
+.task.done span.t{text-decoration:line-through;color:var(--mute)}
+.d{color:var(--mute);font-size:13px;display:block}
+.tag{font-size:12px;background:var(--rl);color:var(--r);border-radius:10px;padding:1px 8px;margin-left:6px}
+.bar{height:10px;background:var(--gl);border-radius:5px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--g)}
+.res h2{margin:0 0 2px;font-size:22px}.empty{color:var(--mute);text-align:center;padding:18px 0}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+img.prev{max-width:100%;max-height:200px;border-radius:8px;margin-top:8px;display:block}
+.low{background:var(--yl);border-left:4px solid var(--y);padding:8px 10px;border-radius:6px;margin-top:8px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .6s}}
+</style></head><body><main>
+<header><h1>Leafora</h1><div class="lang" role="group" aria-label="Language"><button id="bEn" class="on">English</button><button id="bMl">മലയാളം</button></div></header>
+<p class="sub" id="sub"></p>
+<nav id="nav"></nav>
+<section id="v"></section>
+<p class="note" id="note"></p>
+</main>
+<script>
+const KEY='leafora-demo-v1';
+let S={lang:'en',tab:'plan',tasks:[],hist:[],crop:'banana',plot:'Plot 1',date:new Date().toISOString().slice(0,10),scanCrop:'banana',res:null,img:null};
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x){S.lang=x.lang||'en';S.tasks=x.tasks||[];S.hist=x.hist||[];S.crop=x.crop||S.crop;S.plot=x.plot||S.plot;S.date=x.date||S.date}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({lang:S.lang,tasks:S.tasks,hist:S.hist,crop:S.crop,plot:S.plot,date:S.date}))}catch(e){}};
+const L={
+en:{sub:'Crop planning and leaf disease check for Kerala farmers (demo)',plan:'Crop plan',scan:'Scan leaf',hist:'Plot history',plot:'Plot name',crop:'Crop',pd:'Planting date',gen:'Create plan',sel:'Select crop',tasks:'Tasks',none:'No plan yet. Choose a crop and planting date, then create the plan.',mon:'Monsoon warning: tasks fall in June to September. Check drainage and watch for fungal disease.',up:'Leaf photo',samp:'Use sample leaf',an:'Check leaf',conf:'Confidence',tr:'Treatment',add:'Add to plan',added:'Treatment tasks and follow-up scan added to the plan.',speak:'Listen',low:'Not sure. Take a clearer photo or ask your Krishi Bhavan.',nohist:'No scans yet. Check a leaf to start the history.',cl:'Clear plan',notice:'Demo notes: the disease result is simulated (no trained model is connected yet) and the task schedules are illustrative, not yet checked against the KAU Package of Practices. Data stays on this device.',follow:'Follow-up scan',pick:'Choose a photo or use the sample leaf first.',healthy:'Healthy leaf',done:'done',src:'Treatment'},
+ml:{sub:'കേരള കർഷകർക്കുള്ള വിള ആസൂത്രണവും ഇല രോഗ പരിശോധനയും (ഡെമോ)',plan:'വിള പദ്ധതി',scan:'ഇല പരിശോധന',hist:'പ്ലോട്ട് ചരിത്രം',plot:'പ്ലോട്ടിന്റെ പേര്',crop:'വിള',pd:'നടീൽ തീയതി',gen:'പദ്ധതി ഉണ്ടാക്കുക',sel:'വിള തിരഞ്ഞെടുക്കുക',tasks:'ജോലികൾ',none:'പദ്ധതി ഇതുവരെ ഇല്ല. വിളയും നടീൽ തീയതിയും തിരഞ്ഞെടുത്ത് പദ്ധതി ഉണ്ടാക്കുക.',mon:'മൺസൂൺ മുന്നറിയിപ്പ്: ജോലികൾ ജൂൺ മുതൽ സെപ്റ്റംബർ വരെയുള്ള കാലത്താണ്. നീർവാർച്ച നോക്കുക, കുമിൾ രോഗം ശ്രദ്ധിക്കുക.',up:'ഇലയുടെ ഫോട്ടോ',samp:'സാമ്പിൾ ഇല ഉപയോഗിക്കുക',an:'ഇല പരിശോധിക്കുക',conf:'ഉറപ്പ്',tr:'ചികിത്സ',add:'പദ്ധതിയിൽ ചേർക്കുക',added:'ചികിത്സാ ജോലികളും തുടർ പരിശോധനയും പദ്ധതിയിൽ ചേർത്തു.',speak:'കേൾക്കുക',low:'ഉറപ്പില്ല. വ്യക്തമായ ഫോട്ടോ എടുക്കുക അല്ലെങ്കിൽ കൃഷിഭവനോട് ചോദിക്കുക.',nohist:'പരിശോധനകൾ ഇല്ല. ഒരു ഇല പരിശോധിച്ച് ചരിത്രം തുടങ്ങുക.',cl:'പദ്ധതി മായ്ക്കുക',notice:'ഡെമോ കുറിപ്പ്: രോഗ ഫലം അനുകരിച്ചതാണ് (പരിശീലിപ്പിച്ച മോഡൽ ഇതുവരെ ചേർത്തിട്ടില്ല). ജോലി ഷെഡ്യൂളുകൾ ഉദാഹരണം മാത്രമാണ്, KAU ശുപാർശകളുമായി ഇതുവരെ ഒത്തുനോക്കിയിട്ടില്ല. വിവരങ്ങൾ ഈ ഉപകരണത്തിൽ മാത്രം.',follow:'തുടർ പരിശോധന',pick:'ആദ്യം ഫോട്ടോ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ സാമ്പിൾ ഇല ഉപയോഗിക്കുക.',healthy:'ആരോഗ്യമുള്ള ഇല',done:'കഴിഞ്ഞു',src:'ചികിത്സ'}};
+const TK={prep:['Land preparation','സ്ഥലം ഒരുക്കൽ'],plant:['Planting','നടീൽ'],manure:['Apply manure and nutrients','വളപ്രയോഗം'],irr:['Irrigation','നന'],weed:['Weeding','കളയെടുപ്പ്'],prune:['Pruning','കമ്പുകോതൽ'],pest:['Pest and disease check','കീട-രോഗ പരിശോധന'],harv:['Harvest','വിളവെടുപ്പ്']};
+const C={coconut:['Coconut','തെങ്ങ്',[['prep',-7],['plant',0],['manure',45],['irr',60],['weed',90],['pest',120],['manure',180],['harv',365]]],
+banana:['Banana','വാഴ',[['prep',-7],['plant',0],['manure',30],['weed',45],['irr',60],['pest',90],['prune',120],['harv',270]]],
+pepper:['Pepper','കുരുമുളക്',[['prep',-7],['plant',0],['manure',40],['weed',60],['pest',90],['prune',150],['manure',210],['harv',700]]],
+rubber:['Rubber','റബ്ബർ',[['prep',-14],['plant',0],['manure',60],['weed',90],['pest',150],['prune',240],['manure',300],['harv',2190]]],
+arecanut:['Arecanut','കമുക്',[['prep',-10],['plant',0],['manure',45],['irr',75],['weed',100],['pest',130],['manure',200],['harv',2000]]],
+rice:['Rice','നെല്ല്',[['prep',-10],['plant',0],['weed',20],['manure',25],['pest',45],['irr',60],['harv',120]]],
+ginger:['Ginger','ഇഞ്ചി',[['prep',-7],['plant',0],['manure',30],['weed',45],['irr',60],['pest',90],['harv',240]]],
+turmeric:['Turmeric','മഞ്ഞൾ',[['prep',-7],['plant',0],['manure',30],['weed',45],['irr',60],['pest',90],['harv',270]]]};
+const D={coconut:[['Bud rot','Remove and burn affected tissue; apply Bordeaux paste on the cut area.','ബാധിച്ച ഭാഗം മുറിച്ച് കത്തിക്കുക; മുറിവിൽ ബോർഡോ പേസ്റ്റ് പുരട്ടുക.'],['Leaf rot','Spray recommended fungicide on the crown; keep the crown clean.','ശുപാർശ ചെയ്ത കുമിൾനാശിനി തളിക്കുക; മണ്ട വൃത്തിയാക്കുക.']],
+banana:[['Sigatoka leaf spot','Remove spotted leaves; spray recommended fungicide; improve drainage.','പുള്ളി വന്ന ഇലകൾ നീക്കുക; ശുപാർശ ചെയ്ത കുമിൾനാശിനി തളിക്കുക; നീർവാർച്ച ഉറപ്പാക്കുക.']],
+pepper:[['Anthracnose','Remove infected leaves; spray 1% Bordeaux mixture before and during rain.','രോഗമുള്ള ഇലകൾ നീക്കുക; മഴയ്ക്കു മുമ്പ് 1% ബോർഡോ മിശ്രിതം തളിക്കുക.']],
+rubber:[['Abnormal leaf fall','Spray the recommended copper fungicide on the canopy before the monsoon peak.','മൺസൂൺ ശക്തമാകുംമുമ്പ് ശുപാർശ ചെയ്ത കോപ്പർ കുമിൾനാശിനി തളിക്കുക.']],
+arecanut:[['Koleroga (nut fall)','Spray 1% Bordeaux mixture on bunches before monsoon; remove fallen nuts.','മൺസൂണിനു മുമ്പ് കുലകളിൽ 1% ബോർഡോ തളിക്കുക; വീണ കായ്കൾ നീക്കുക.']],
+rice:[['Blast','Avoid excess nitrogen; spray recommended fungicide at the first lesions.','അധിക നൈട്രജൻ ഒഴിവാക്കുക; ആദ്യ പുള്ളി കണ്ടാൽ ശുപാർശ ചെയ്ത കുമിൾനാശിനി തളിക്കുക.']],
+ginger:[['Leaf spot','Remove affected leaves; spray recommended fungicide; avoid water logging.','ബാധിച്ച ഇലകൾ നീക്കുക; കുമിൾനാശിനി തളിക്കുക; വെള്ളം കെട്ടിനിൽക്കാതെ നോക്കുക.']],
+turmeric:[['Leaf blotch','Remove blotched leaves; spray recommended fungicide; keep field clean.','പുള്ളി വന്ന ഇലകൾ നീക്കുക; കുമിൾനാശിനി തളിക്കുക; വയൽ വൃത്തിയായി സൂക്ഷിക്കുക.']]};
+const t=k=>L[S.lang][k], tk=k=>TK[k][S.lang==='en'?0:1], cn=k=>C[k][S.lang==='en'?0:1];
+const addDays=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString(S.lang==='en'?'en-IN':'ml-IN',{day:'numeric',month:'short',year:'numeric'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const opts=(sel)=>Object.keys(C).map(k=>`<option value="${k}" ${k===sel?'selected':''}>${cn(k)}</option>`).join('');
+function speak(txt){try{const u=new SpeechSynthesisUtterance(txt);u.lang=S.lang==='en'?'en-IN':'ml-IN';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function render(){
+ document.getElementById('sub').textContent=t('sub');document.getElementById('note').textContent=t('notice');
+ document.documentElement.lang=S.lang;
+ document.getElementById('bEn').className=S.lang==='en'?'on':'';document.getElementById('bMl').className=S.lang==='ml'?'on':'';
+ document.getElementById('nav').innerHTML=['plan','scan','hist'].map(k=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${t(k)}</button>`).join('');
+ const v=document.getElementById('v');
+ if(S.tab==='plan'){
+  const sorted=[...S.tasks].sort((a,b)=>a.date.localeCompare(b.date));
+  const mon=sorted.some(x=>{const m=+x.date.slice(5,7);return m>=6&&m<=9&&!x.done});
+  const done=sorted.filter(x=>x.done).length,pct=sorted.length?Math.round(done*100/sorted.length):0;
+  v.innerHTML=`<div class="card"><label for="pl">${t('plot')}</label><input id="pl" value="${esc(S.plot)}"><label for="cr">${t('crop')}</label><select id="cr">${opts(S.crop)}</select><label for="dt">${t('pd')}</label><input id="dt" type="date" value="${S.date}"><button class="btn" id="gen">${t('gen')}</button>${S.tasks.length?`<button class="btn alt" id="clr">${t('cl')}</button>`:''}</div>`+
+  (mon?`<div class="alert" role="status">${t('mon')}</div>`:'')+
+  (sorted.length?`<div class="card"><strong>${t('tasks')}</strong> <span class="d">${done}/${sorted.length}</span><div class="bar"><i style="width:${pct}%"></i></div>`+sorted.map(x=>`<div class="task ${x.done?'done':''}"><input type="checkbox" data-id="${x.id}" ${x.done?'checked':''} aria-label="${t('done')}"><span class="t">${esc(x.k?tk(x.k):(S.lang==='en'?x.en:x.ml))}${x.treat?`<span class="tag">${t('src')}</span>`:''}<span class="d">${fmt(x.date)}</span></span></div>`).join('')+`</div>`:`<div class="empty">${t('none')}</div>`);
+  document.getElementById('gen').onclick=()=>{S.plot=document.getElementById('pl').value||'Plot 1';S.crop=document.getElementById('cr').value;S.date=document.getElementById('dt').value||S.date;
+   S.tasks=C[S.crop][2].map(([k,o],i)=>({id:'t'+Date.now()+i,k,date:addDays(S.date,o),done:false}));save();render()};
+  const c=document.getElementById('clr');if(c)c.onclick=()=>{S.tasks=[];save();render()};
+  v.querySelectorAll('.task input').forEach(i=>i.onchange=()=>{const x=S.tasks.find(y=>y.id===i.dataset.id);x.done=i.checked;save();render()});
+ }else if(S.tab==='scan'){
+  const r=S.res;let out='';
+  if(r){const dz=r.dis,low=r.conf<75;
+   out=`<div class="card res"><h2>${dz?esc(dz[0]):t('healthy')}</h2>${t('conf')}: <strong>${r.conf}%</strong><div class="bar"><i style="width:${r.conf}%"></i></div>`+
+   (low?`<div class="low">${t('low')}</div>`:dz?`<p><strong>${t('tr')}:</strong> ${esc(S.lang==='en'?dz[1]:dz[2])}</p><button class="btn" id="add">${t('add')}</button>`:'')+
+   `<button class="btn alt" id="sp">${t('speak')}</button><p class="d" id="msg" role="status"></p></div>`}
+  v.innerHTML=`<div class="card"><label for="sc">${t('crop')}</label><select id="sc">${opts(S.scanCrop)}</select><label for="fi">${t('up')}</label><input id="fi" type="file" accept="image/*">${S.img?`<img class="prev" src="${S.img}" alt="">`:''}<button class="btn alt" id="sm">${t('samp')}</button><button class="btn" id="an">${t('an')}</button></div>`+out;
+  document.getElementById('sc').onchange=e=>{S.scanCrop=e.target.value;S.res=null;render()};
+  document.getElementById('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{S.img=rd.result;S.seed=f.size;render()};rd.readAsDataURL(f)};
+  document.getElementById('sm').onclick=()=>{S.img='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160"><rect width="240" height="160" fill="#cfe3c8"/><path d="M30 80C80 10 170 10 215 80 170 150 80 150 30 80Z" fill="#3f8a4f"/><circle cx="95" cy="70" r="9" fill="#8a6a2b"/><circle cx="140" cy="95" r="7" fill="#8a6a2b"/><path d="M30 80H215" stroke="#2b5e36" stroke-width="3"/></svg>');S.seed=7;render()};
+  document.getElementById('an').onclick=()=>{if(!S.img){alert(t('pick'));return}
+   const list=D[S.scanCrop],n=((S.seed||1)*9301+49297)%233280,h=n%5===0;
+   S.res={dis:h?null:list[n%list.length],conf:h?96:(n%4===0?62+n%10:80+n%17),crop:S.scanCrop};render()};
+  const ad=document.getElementById('add');if(ad)ad.onclick=()=>{const today=new Date().toISOString().slice(0,10),dz=S.res.dis;
+   [[1,'Treatment: '+dz[0]+' – first spray/action','ചികിത്സ: '+dz[0]+' – ആദ്യ ഘട്ടം'],[8,'Treatment: second round','ചികിത്സ: രണ്ടാം ഘട്ടം'],[15,'Follow-up scan','തുടർ പരിശോധന']].forEach(([o,en,ml],i)=>S.tasks.push({id:'x'+Date.now()+i,date:addDays(today,o),en,ml,treat:1,done:false}));
+   S.hist.unshift({date:today,crop:S.res.crop,dis:dz[0],conf:S.res.conf,plot:S.plot});save();document.getElementById('msg').textContent=t('added');ad.disabled=true};
+  const sp=document.getElementById('sp');if(sp)sp.onclick=()=>speak(S.res.dis?S.res.dis[0]+'. '+(S.lang==='en'?S.res.dis[1]:S.res.dis[2]):t('healthy'));
+ }else{
+  v.innerHTML=S.hist.length?`<div class="card">`+S.hist.map(h=>`<div class="task"><span class="t"><strong>${esc(h.dis)}</strong> (${h.conf}%)<span class="d">${esc(h.plot)} · ${cn(h.crop)} · ${fmt(h.date)}</span></span></div>`).join('')+`</div>`:`<div class="empty">${t('nohist')}</div>`;
+ }
+}
+document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}};
+document.getElementById('bEn').onclick=()=>{S.lang='en';save();render()};
+document.getElementById('bMl').onclick=()=>{S.lang='ml';save();render()};
+render();
+</script></body></html>
